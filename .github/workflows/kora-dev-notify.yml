@@ -2,7 +2,7 @@
 name: Notify shared Kora dev
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
 permissions:
   contents: read
 jobs:

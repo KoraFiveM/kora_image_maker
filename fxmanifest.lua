@@ -4,6 +4,7 @@ lua54 'yes'
 game "gta5"
 
 name 'kora_image_maker'
+version '1.0.0'
 author 'Jamie'
 description 'Vehicle/ped/prop photo & cinematic video studio with Discord posting'
 
