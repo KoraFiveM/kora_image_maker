@@ -14,18 +14,28 @@ TriggerClientEvent('chat:addSuggestion', -1, '/image_maker', 'Open the image mak
 -- Client-side failures (model/entity/capture) have no server trace by default --
 -- mirrored here so they show up without needing the player's own F8 console.
 -- One-line client diagnostics (e.g. measured subject size), capped and admin-only.
+local function clean(value, max)
+    return (tostring(value):gsub('%c', ' '):sub(1, max))
+end
+
+local function isAdmin(src)
+    return Kora.guard.rate(src, 'image_maker', 20, 10000) and exports['kora_core']:hasPermission(src, 'admin')
+end
+
 RegisterNetEvent('kora_image_maker:server:diag', function(message)
     local src = source
-    if type(message) ~= 'string' or not exports['kora_core']:hasPermission(src, 'admin') then return end
-    Kora.logging.info('client.diag', 'Client diagnostic', { playerId = src, message = message:sub(1, 300) })
+    if type(message) ~= 'string' or not isAdmin(src) then return end
+    Kora.logging.info('client.diag', 'Client diagnostic', { playerId = src, message = clean(message, 300) })
 end)
 
 RegisterNetEvent('kora_image_maker:server:clientError', function(tag, ...)
+    local src = source
+    if not isAdmin(src) then return end
     local details = {}
-    for index = 1, select('#', ...) do details[index] = tostring((select(index, ...))):sub(1, 100) end
+    for index = 1, math.min(select('#', ...), 8) do details[index] = clean((select(index, ...)), 100) end
     Kora.logging.warn('client.error_reported', 'Client reported an error', {
-        playerId = source,
-        tag = tostring(tag):sub(1, 200),
+        playerId = src,
+        tag = clean(tag, 200),
         details = table.concat(details, ' '),
     })
 end)
