@@ -1,7 +1,7 @@
--- Guard: fails if raw print()/Kora.print./console.* diagnostics reappear outside test/print_allowlist.txt.
--- Run from the repo root: lua test/no_raw_print.lua
+-- Guard: fails if raw print()/Kora.print./console.* diagnostics reappear outside .workspace/test/print_allowlist.txt.
+-- Run from the repo root: lua .workspace/test/no_raw_print.lua
 local allow = {}
-local f = io.open('test/print_allowlist.txt', 'r')
+local f = io.open('.workspace/test/print_allowlist.txt', 'r')
 if f then
     for line in f:lines() do
         local path = line:match('^%s*([^:#]+):')
@@ -15,7 +15,7 @@ local function allowed(path)
     end
     return false
 end
-local p = io.popen([[find . -type f \( -name '*.lua' -o -name '*.js' \) -not -path './node_modules/*' -not -path './.git/*' -not -path './test/*' -not -path './tests/*' -not -path '*/build/*' -not -path '*/dist/*' -not -name '*.min.js' | sed 's|^\./||' | sort]])
+local p = io.popen([[find . -type f \( -name '*.lua' -o -name '*.js' \) -not -path './node_modules/*' -not -path './.git/*' -not -path './.workspace/*' -not -path '*/build/*' -not -path '*/dist/*' -not -name '*.min.js' | sed 's|^\./||' | sort]])
 local bad = {}
 for path in p:lines() do
     if not allowed(path) then
